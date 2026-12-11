@@ -230,7 +230,24 @@ const RHYMES=[
 ["сімдес*ят, вісімдес*ят",["сімдесят","вісімдесят"]],
 ["укра*їнець, укра*їнський",["українець","український"]],
 ];
+// funny (a bit rude) mnemonics with an emoji picture: [text, targets, emoji]
+const FUNNY=[
+["Розвела н*іжки — а там пром*іжок",["проміжок"],"🦵"],
+["ф*ольга, ф*ольга — і ти вже *Ольга-інопланетянка",["фольга"],"👽"],
+["кропив*а — така трав*а, що дупу кусає і не просить дозволу",["кропива"],"🌿"],
+["Влип у цем*ент у найгірший мом*ент",["цемент"],"🧱"],
+["експ*ерт з'їв дес*ерт — і пердить тепер як експерт",["експерт"],"🍰"],
+["Скрип*ач грає, а гляд*ач плаче — і обоє хочуть додому",["глядач"],"🎻"],
+["вим*ога: дай підм*огу — і буде перем*ога",["вимога"],"🏆"],
+["кварт*ал — вокз*ал: тікай з кварт*ал, там бардак",["квартал"],"🚉"],
+["Тум*ан, а в тумані от*аман, і той від страху обісрався",["отаман"],"🌫️"],
+["озн*ака: кусає соб*ака — а ти без штанів",["ознака"],"🐕"],
+["П*альма без г*альма — і далі нікуди, тільки в море",["гальма"],"🌴"],
+["Біг кілом*етр голяка — ото холод, ото метр",["кілометр"],"📏"],
+];
+const FEM={};FUNNY.forEach(([t,ws,e])=>ws.forEach(w=>FEM[w]=e));
 const RHW={};RHYMES.forEach(([t,ws])=>ws.forEach(w=>(RHW[w]=RHW[w]||[]).push(t)));
+const FW={};FUNNY.forEach(([t,ws,e])=>ws.forEach(w=>(FW[w]=FW[w]||[]).push(e+" "+t)));
 (()=>{
 const VOW="аеєиіїоуюя";
 // ---------- cross-stitch ornament (generated) ----------
@@ -257,9 +274,10 @@ const vowelsOf=w=>[...w].map((ch,i)=>VOW.includes(ch)?i:-1).filter(i=>i>=0);
 const disp=ch=>ch==="'"?"’":ch;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function stressedHTML(x,pos){pos=pos||x.s;return [...x.w].map((ch,i)=>pos.includes(i)?`<span class="sw">${ch.toUpperCase()}</span>`:esc(disp(ch))).join("")}
-const rhOf=x=>baseCount[x.w]>1?[]:(RHW[x.w]||[]);
+const rhOf=x=>baseCount[x.w]>1?[]:(RHW[x.w]||[]).concat(FW[x.w]||[]);
 const rhHTML=t=>esc(t).replace(/\*(.)/g,(m,c)=>`<span class="sw">${c.toUpperCase()}</span>`);
-const rhBox=x=>{const r=rhOf(x);return r.length?`<small>Рима-підказка</small>`+r.map(t=>`<div>${rhHTML(t)}</div>`).join(""):""};
+const rhBox=x=>{if(baseCount[x.w]>1)return"";const n=RHW[x.w]||[],f=FW[x.w]||[];if(!n.length&&!f.length)return"";
+  return (FEM[x.w]?`<div style="font-size:2.4rem;line-height:1.1;text-align:center">${FEM[x.w]}</div>`:"")+`<small>Рима-підказка</small>`+n.map(t=>`<div>${rhHTML(t)}</div>`).join("")+(f.length?`<small style="margin-top:8px">Смішна (18+)</small>`+f.map(t=>`<div>${rhHTML(t.replace(/^\S+\s/,""))}</div>`).join(""):"")};
 let rhOnly=false;
 const loanHTML=x=>x.l?`<span class="loan" title="Іншомовне слово">${esc(x.l)}</span>`:"";
 
@@ -482,7 +500,7 @@ function renderRh(){
     <input type="search" id="rq" placeholder="Пошук серед рим…" autocomplete="off">
     <div class="card"><div id="rhList"></div></div>`;
   const draw=()=>{const q=document.getElementById("rq").value.trim().toLowerCase();
-    const items=RHYMES.filter(([t,ws])=>!q||t.replace(/\*/g,"").toLowerCase().includes(q)||ws.some(w=>w.includes(q)));
+    const items=RHYMES.concat(FUNNY.map(([t,ws,e])=>[e+" "+t+" (18+)",ws])).filter(([t,ws])=>!q||t.replace(/\*/g,"").toLowerCase().includes(q)||ws.some(w=>w.includes(q)));
     document.getElementById("rhList").innerHTML=items.length?items.map(([t,ws])=>`<div class="rcard">${rhHTML(t)}<span class="rw">${ws.map(esc).join(", ")}</span></div>`).join(""):'<div class="empty">Нічого не знайдено</div>'};
   document.getElementById("rq").oninput=draw;draw();
   document.getElementById("rhGo").onclick=()=>{rhOnly=true;recent.length=0;switchTab("train")};
