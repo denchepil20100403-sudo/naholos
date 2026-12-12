@@ -274,10 +274,11 @@ const vowelsOf=w=>[...w].map((ch,i)=>VOW.includes(ch)?i:-1).filter(i=>i>=0);
 const disp=ch=>ch==="'"?"’":ch;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function stressedHTML(x,pos){pos=pos||x.s;return [...x.w].map((ch,i)=>pos.includes(i)?`<span class="sw">${ch.toUpperCase()}</span>`:esc(disp(ch))).join("")}
-const rhOf=x=>baseCount[x.w]>1?[]:(RHW[x.w]||[]).concat(FW[x.w]||[]);
+let funnyOn=false;try{funnyOn=localStorage.getItem('naholos-funny')==='1'}catch(e){}
+const rhOf=x=>baseCount[x.w]>1?[]:(RHW[x.w]||[]).concat(funnyOn?(FW[x.w]||[]):[]);
 const rhHTML=t=>esc(t).replace(/\*(.)/g,(m,c)=>`<span class="sw">${c.toUpperCase()}</span>`);
-const rhBox=x=>{if(baseCount[x.w]>1)return"";const n=RHW[x.w]||[],f=FW[x.w]||[];if(!n.length&&!f.length)return"";
-  return (FEM[x.w]?`<div style="font-size:2.4rem;line-height:1.1;text-align:center">${FEM[x.w]}</div>`:"")+`<small>Рима-підказка</small>`+n.map(t=>`<div>${rhHTML(t)}</div>`).join("")+(f.length?`<small style="margin-top:8px">Смішна (18+)</small>`+f.map(t=>`<div>${rhHTML(t.replace(/^\S+\s/,""))}</div>`).join(""):"")};
+const rhBox=x=>{if(baseCount[x.w]>1)return"";const n=RHW[x.w]||[],f=funnyOn?(FW[x.w]||[]):[];if(!n.length&&!f.length)return"";
+  return (funnyOn&&FEM[x.w]?`<div style="font-size:2.4rem;line-height:1.1;text-align:center">${FEM[x.w]}</div>`:"")+`<small>Рима-підказка</small>`+n.map(t=>`<div>${rhHTML(t)}</div>`).join("")+(f.length?`<small style="margin-top:8px">Смішна (18+)</small>`+f.map(t=>`<div>${rhHTML(t.replace(/^\S+\s/,""))}</div>`).join(""):"")};
 let rhOnly=false;
 const loanHTML=x=>x.l?`<span class="loan" title="Іншомовне слово">${esc(x.l)}</span>`:"";
 
@@ -496,12 +497,13 @@ function renderRh(){
   const n=pool.filter(x=>rhOf(x).length).length;
   document.getElementById("p-rh").innerHTML=`
     <div class="card"><h2>Рими для наголосів</h2><div class="hint" style="font-size:.88rem">Червона літера — наголошений голосний. Римуються слова з однаковим наголосом, тож запам’ятай пару, і наголос залишиться в голові. У цьому наборі слів з римами: <b>${n}</b>.</div>
-    <div class="row" style="margin-top:12px"><button class="btn" id="rhGo" ${n?"":"disabled"}>Тренувати слова з римами</button></div></div>
+    <div class="row" style="margin-top:12px"><label class="hint" style="font-size:.9rem;display:flex;gap:6px;align-items:center"><input type="checkbox" id="fnToggle" ${funnyOn?"checked":""}> Смішні рими (18+)</label><button class="btn" id="rhGo" ${n?"":"disabled"}>Тренувати слова з римами</button></div></div>
     <input type="search" id="rq" placeholder="Пошук серед рим…" autocomplete="off">
     <div class="card"><div id="rhList"></div></div>`;
   const draw=()=>{const q=document.getElementById("rq").value.trim().toLowerCase();
-    const items=RHYMES.concat(FUNNY.map(([t,ws,e])=>[e+" "+t+" (18+)",ws])).filter(([t,ws])=>!q||t.replace(/\*/g,"").toLowerCase().includes(q)||ws.some(w=>w.includes(q)));
+    const items=RHYMES.concat(!funnyOn?[]:FUNNY.map(([t,ws,e])=>[e+" "+t+" (18+)",ws])).filter(([t,ws])=>!q||t.replace(/\*/g,"").toLowerCase().includes(q)||ws.some(w=>w.includes(q)));
     document.getElementById("rhList").innerHTML=items.length?items.map(([t,ws])=>`<div class="rcard">${rhHTML(t)}<span class="rw">${ws.map(esc).join(", ")}</span></div>`).join(""):'<div class="empty">Нічого не знайдено</div>'};
+  document.getElementById("fnToggle").onchange=e=>{funnyOn=e.target.checked;try{localStorage.setItem('naholos-funny',funnyOn?'1':'0')}catch(err){}renderRh()};
   document.getElementById("rq").oninput=draw;draw();
   document.getElementById("rhGo").onclick=()=>{rhOnly=true;recent.length=0;switchTab("train")};
 }
