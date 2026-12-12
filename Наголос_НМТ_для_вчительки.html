@@ -303,19 +303,20 @@ const FX=(()=>{
     for(let i=0;i<P.length;i++){const p=P[i];
       if(p.life<=0)continue;
       if(p.delay>0){p.delay--;alive++;continue}
-      p.vy+=.12;p.vx*=.97;p.vy*=.97;p.x+=p.vx;p.y+=p.vy;p.life--;alive++;
-      ctx.globalAlpha=p.life>20?1:p.life/20;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r);
+      p.vy+=.07;p.vx*=.975;p.vy*=.975;p.x+=p.vx;p.y+=p.vy;p.life--;alive++;
+      ctx.globalAlpha=p.life>30?1:p.life/30;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r);
     }
     ctx.globalAlpha=1;
     if(alive){raf=requestAnimationFrame(tick)}else{P=[];raf=0;ctx.clearRect(0,0,w,h)}
   }
-  function burst(x,y,n,delay){const K=cols();for(let i=0;i<n;i++){const a=Math.random()*6.283,v=rnd(2,6.5);P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(2.5,4),c:K[i%K.length],life:rnd(28,45),delay:delay||0})}}
+  function burst(x,y,n,delay){const K=cols();for(let i=0;i<n;i++){const a=Math.random()*6.283,v=rnd(3,9.5);P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(3.5,6),c:K[i%K.length],life:rnd(60,95),delay:delay||0})}}
   return{
     good(x,y){
       if(reduce)return;
-      if(P.length>150)return;
-      burst(x,y,34,0);
-      burst(w*.14,h*.28,18,8);burst(w*.86,h*.28,18,14);burst(w*.5,h*.14,18,20);
+      if(P.length>300)return;
+      burst(x,y,60,0);
+      burst(w*.14,h*.3,30,10);burst(w*.86,h*.3,30,18);burst(w*.5,h*.14,30,28);
+      burst(x,y,40,34);
       if(!raf)raf=requestAnimationFrame(tick);
     },
     bad(){}
@@ -459,7 +460,7 @@ function answer(i){
   const nb=document.getElementById("nextBtn");nb.hidden=false;
   if(mode==="variant"&&V.i===V.ids.length-1)nb.textContent="Результат";
   nb.focus();meter();
-  if(ok){clearTimeout(autoT);autoT=setTimeout(()=>{if(answered&&(tab==="train"||tab==="errors"||tab==="var"))advance()},1300)}
+  if(ok){clearTimeout(autoT);autoT=setTimeout(()=>{if(answered&&(tab==="train"||tab==="errors"||tab==="var"))advance()},1900)}
 }
 
 // ---------- variants ----------
